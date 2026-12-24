@@ -1,5 +1,7 @@
 # explain-diff
 
+> Customized fork of [Chris-Graffagnino/explain-diff](https://github.com/Chris-Graffagnino/explain-diff): the default mode is `teach-me`, output is in Korean, and teach-me uses an eight-section format. Run `git diff fec8132 HEAD` to see every change from the original.
+
 A [`SKILL.md`](https://agentskills.io) agent skill that explains a code diff, commit, branch, or PR at the depth the reader needs — from a one-screen triage summary to a teaching walkthrough to dense expert analysis with a review-focus map.
 
 It runs in any tool that reads the open `SKILL.md` skill standard — including [Claude Code](https://claude.com/claude-code) and [OpenAI Codex CLI](https://developers.openai.com/codex/skills) — from a single shared skill definition.
@@ -12,8 +14,8 @@ It serves two audiences at once: a human trying to understand *what changed and 
 
 | Mode | Audience | Output |
 | --- | --- | --- |
-| `summary` *(default)* | A maintainer triaging a review queue, or an AI agent loading context | ~1 screen: title, what/why, a change map by theme, behavior changes, and a ranked "watch out for" list |
-| `teach-me` | A developer new to the codebase or domain | Background, the core idea walked through a running toy example, a guided code tour, review-thinking, and a 5-question quiz |
+| `summary` | A maintainer triaging a review queue, or an AI agent loading context | ~1 screen: title, what/why, a change map by theme, behavior changes, and a ranked "watch out for" list |
+| `teach-me` *(default)* | A first-year working developer | Summary, old and new execution flow, before & after code, execution simulation, impact and risks, key concepts, recap, and a 5-question quiz |
 | `expert` | A domain expert who needs zero background | Intent & approach, delta semantics, cross-file impact, and a ranked review-focus map with concrete failure scenarios |
 
 ## Usage
@@ -38,7 +40,7 @@ It serves two audiences at once: a human trying to understand *what changed and 
 ### Examples
 
 ```
-/explain-diff                     summary of your current working diff
+/explain-diff                     teaching walkthrough of your current working diff
 /explain-diff teach-me 4821       teaching walkthrough of PR #4821
 /explain-diff expert main..HEAD   expert analysis of the branch
 /explain-diff summary src/auth/   what changed under src/auth/
@@ -56,7 +58,7 @@ It follows a few honesty rules throughout: never present a suspicion as a confir
 The repository root *is* the skill directory (it contains `SKILL.md`). Both tools load a skill by discovering a directory named after the skill, so install by symlinking (or copying) this repo into the right skills folder under the name `explain-diff`.
 
 ```sh
-git clone https://github.com/Chris-Graffagnino/explain-diff.git
+git clone https://github.com/PoroGramr/explain-diff.git
 ```
 
 **Claude Code** — reads `~/.claude/skills/` (user) or `.claude/skills/` (project):

@@ -4,7 +4,8 @@ Section-by-section writing guidance for each mode, plus the HTML output spec. Re
 
 Universal rules, all modes:
 
-- **Order by importance, not file order.** The reader should be able to stop at any point and have read the most valuable material so far.
+- **Write in Korean**, following "Reader and ground rules" in `SKILL.md`. The English section labels of summary and expert mode may be translated; their structure stays the same.
+- **Order by importance, not file order.** The reader should be able to stop at any point and have read the most valuable material so far. (teach-me mode: use importance to decide what to include, and execution order to arrange it.)
 - **Cite locations as `file:line`** so they're clickable in the terminal.
 - **Quote small snippets** (a few lines) when the code itself is the clearest explanation; never paste whole hunks.
 - **Empty sections say "None."** Do not invent content to fill a skeleton.
@@ -45,13 +46,45 @@ Section by section:
 
 ## teach-me mode
 
-Audience: a developer who can read code but is new to this codebase, this domain, or professional review. Voice: Martin Kleppmann — concrete before abstract, one idea per paragraph, smooth transitions, zero condescension. Length: as long as it needs to be, but every section must earn its length.
+Audience: a working developer in their first year. They can read code, so do not explain basic syntax, but they may be new to this codebase, this domain, or professional review. Voice: Martin Kleppmann — concrete before abstract, one idea per paragraph, smooth transitions, zero condescension. Length: as long as it needs to be, but every section must earn its length.
 
-- **Background** — two layers, explicitly labeled. First the broad layer: what this subsystem is for and how data flows through it, written for someone who has never opened these files, and marked "skip if you know the codebase." Then the narrow layer: the specific functions, tables, or flows this change touches. Use a running example with concrete toy data ("a user `alice` with two sessions…") that you'll reuse throughout.
-- **The core idea** — the intuition of the change in isolation from the code. State the problem first, then the insight. Walk the running example through the old behavior, show where it goes wrong or falls short, then walk it through the new behavior. Diagrams help here (see HTML spec; in markdown, use nested lists or small tables rather than ASCII art).
-- **Guided tour** — theme by theme, in the order that builds understanding (foundations first, even if they're the smaller hunks). Quote a few lines of real code per stop. Define every piece of jargon at first use — in one clause, in place, not in a glossary the reader has to jump to. Connect each theme back to the running example.
-- **What could go wrong** — the risk callouts from the lenses, but taught: name the general pattern ("when code deletes a validation check, someone has to prove it's re-established elsewhere — this is called a removed-behavior audit"), show how it applies here, and say how a reviewer would check it. This section is where the reader learns to review, not just to read.
-- **Quiz** — 5 multiple-choice questions, medium difficulty: answerable only by someone who understood the substance, but no gotchas or trivia. Each question has 4 options; wrong options should be plausible misreadings, not jokes. In markdown, hide each answer in a `<details><summary>Answer</summary>…</details>` block, and in the answer explain why the right option is right *and* why the tempting wrong option is wrong.
+Use the eight headings below, in this order and with this wording, then the quiz. Keep every heading even for a small change; when a section has nothing to say, write "없음" and one sentence on why. Pick one running example with concrete data early on and reuse it in sections 2, 3, and 5. Define each piece of jargon at first use, in one clause, in place.
+
+```
+## <변경의 효과를 나타내는 한 줄 제목>
+### 1. 변경 사항 요약
+### 2. 기존 코드의 동작 방식
+### 3. 수정된 코드의 동작 방식
+### 4. 핵심 코드 Before & After
+### 5. 실행 시뮬레이션
+### 6. 영향 범위 및 잠재적 문제
+### 7. 개발자로서 알아야 할 핵심 개념
+### 8. 최종 정리
+### 이해도 확인 퀴즈
+```
+
+- **1. 변경 사항 요약** — answer three questions: 무엇이 변경되었는가, 왜 변경되었는가, 어떤 문제가 해결되었는가. For the "why", name the source (commit message, PR description, code comment, current conversation) or mark it "추론:".
+- **2. 기존 코드의 동작 방식** — start with two or three sentences on what this part of the system is for and who calls it, so the reader has the background. Then give the old flow as numbered steps in execution order, naming the real functions and citing `file:line`. If the old code had a problem, state the exact condition that triggers it and walk the running example into it. If nothing was wrong (a new feature, a refactor), say so; do not invent a defect.
+- **3. 수정된 코드의 동작 방식** — the new flow as numbered steps in the same style: function calls, conditions, data conversions, state changes. Make clear at which step it departs from section 2.
+- **4. 핵심 코드 Before & After** — one block per core change, in execution order. Themes with no effect on behavior are left out. For each:
+  - 파일 경로 및 라인 번호 — line numbers of the old version for the before code and of the new version for the after code
+  - 수정 전 코드 / 수정 후 코드 — real code, trimmed to the lines that matter, in two fenced blocks. For added or deleted code write "해당 코드 없음" on the missing side
+  - 달라진 동작 — which input or state now gives a different result
+  - 이렇게 수정한 이유 — stated reason with its source, or "추론:"
+  - 다른 구현 방식과의 비교 — at least one realistic alternative for this code, with pros and cons of both. The alternatives are your own analysis unless the author mentions them, so do not imply that the author considered them
+- **5. 실행 시뮬레이션** — run the same input through the old and the new code. Show variable values, which branch each condition takes, and the final result; a table with 단계 / 수정 전 / 수정 후 columns works well. Say whether the values are real (from tests, logs, config) or "가상 데이터", and trace the actual code rather than guessing. If you did not run the code, say that this is a trace made by reading it. For complex changes add a diagram: a text diagram by default because a terminal does not render Mermaid, or Mermaid when the output will be read where it renders.
+- **6. 영향 범위 및 잠재적 문제** — the results of the lenses, under these labels:
+  - 영향을 받는 클래스와 함수 — include callers found by searching, with `file:line`
+  - 기존 기능과의 호환성
+  - 발생 가능한 사이드 이펙트
+  - 예외 처리 및 엣지 케이스
+  - 테스트로 검증된 부분 — name the test and what it asserts. A test that exists is not a test that passed; only say it passes if you ran it or saw the result
+  - 추가 검증이 필요한 부분 — what to check and how
+
+  Teach the risks instead of only listing them: name the general pattern ("when code deletes a validation check, someone has to prove it is re-established elsewhere — this is called a removed-behavior audit"), show how it applies here, and say how a reviewer would check it.
+- **7. 개발자로서 알아야 할 핵심 개념** — one to four techniques, design patterns, data structures, or algorithms from this change that are worth learning. For each: a short definition, where it appears in this code (`file:line`), and why this project needs it here. Skip concepts that are not actually used in the change.
+- **8. 최종 정리** — 3 to 5 sentences the reader could say aloud to explain this change to another developer. Cover the problem, the solution, and the most important caution.
+- **이해도 확인 퀴즈** — 5 multiple-choice questions, medium difficulty: answerable only by someone who understood the substance, but no gotchas or trivia. For a change of only a few lines, fewer questions are fine. Each question has 4 options; wrong options should be plausible misreadings, not jokes. In markdown, hide each answer in a `<details><summary>정답</summary>…</details>` block, and in the answer explain why the right option is right *and* why the tempting wrong option is wrong.
 
 ## expert mode
 
@@ -71,14 +104,14 @@ One single self-contained HTML file — CSS and JavaScript inline, no external r
 
 **File location:** `/tmp/YYYY-MM-DD-explanation-<slug>.html` using today's real date and a short kebab-case slug of the change title. The date prefix keeps files time-sorted and out of version control. Report the full path when done.
 
-**Structure:** one long page (no tabs at the top level) with a sticky or top-anchored table of contents linking to section headers, and the sections of whichever mode is active. Basic responsive styling so it reads well on a phone.
+**Structure:** one long page (no tabs at the top level) with a sticky or top-anchored table of contents linking to section headers, and the sections of whichever mode is active. Basic responsive styling so it reads well on a phone. Use `<html lang="ko">` and put `<meta charset="utf-8">` first in `<head>`, otherwise Korean text can appear garbled.
 
 **Diagrams:** pick a small family of 1–2 diagram types and reuse them throughout so the reader learns the visual vocabulary once. Useful families:
 
 - a very simplified rendering of the UI the user sees, for UI changes
 - a system/data-flow diagram showing components and the data moving between them — always with concrete example data on the arrows, never bare boxes
 
-Build diagrams from simple styled HTML (flexbox boxes, borders, arrows via characters or borders). **Never ASCII art.** Use HTML lists for lists.
+Build diagrams from simple styled HTML (flexbox boxes, borders, arrows via characters or borders). **Never ASCII art**, and no Mermaid in the HTML file, because it needs an external script. Use HTML lists for lists.
 
 **Code blocks:** use `<pre>` tags. If a custom-styled `div` is used instead, it **must** have `white-space: pre` or `pre-wrap` in its CSS or the browser collapses all newlines. Before saving the file, scan every code block in the HTML source and confirm this property is present.
 
